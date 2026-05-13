@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆调度服务 - API 测试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-right: 1px solid #e8e8e8;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .sidebar-header input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .sidebar-header input:focus {
+            border-color: #667eea;
+        }
+
+        .api-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .api-group {
+            padding: 8px 0;
+        }
+
+        .api-group-title {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #8c8c8c;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .api-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 13px;
+        }
+
+        .api-item:hover {
+            background: #f5f5f5;
+        }
+
+        .api-item.active {
+            background: #e6f7ff;
+            border-left: 3px solid #667eea;
+        }
+
+        .method-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 10px;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .method-GET { background: #e6f7ff; color: #1890ff; }
+        .method-POST { background: #f6ffed; color: #52c41a; }
+        .method-PUT { background: #fff7e6; color: #fa8c16; }
+        .method-DELETE { background: #fff1f0; color: #f5222d; }
+
+        .api-path {
+            color: #262626;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #8c8c8c;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .form-row {
+            margin-bottom: 16px;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 13px;
+            color: #595959;
+            margin-bottom: 6px;
+        }
+
+        .form-row label .required {
+            color: #f5222d;
+            margin-left: 2px;
+        }
+
+        .form-row input,
+        .form-row select,
+        .form-row textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-row input:focus,
+        .form-row select:focus,
+        .form-row textarea:focus {
+            border-color: #667eea;
+        }
+
+        .form-row textarea {
+            min-height: 120px;
+            font-family: 'Consolas', monospace;
+            resize: vertical;
+        }
+
+        .path-params {
+            background: #fafafa;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        .path-params .param-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .path-params .param-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .path-params .param-name {
+            font-family: 'Consolas', monospace;
+            background: #e6f7ff;
+            color: #1890ff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 12px;
+            min-width: 80px;
+        }
+
+        .path-params input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            background: #f5f5f5;
+            color: #595959;
+            border: 1px solid #d9d9d9;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-clear:hover {
+            background: #e8e8e8;
+        }
+
+        .response-area {
+            margin-top: 16px;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            background: #fafafa;
+            border-radius: 4px 4px 0 0;
+            border: 1px solid #e8e8e8;
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-success { background: #f6ffed; color: #52c41a; }
+        .status-error { background: #fff1f0; color: #f5222d; }
+        .status-redirect { background: #fff7e6; color: #fa8c16; }
+        .status-info { background: #e6f7ff; color: #1890ff; }
+
+        .response-time {
+            margin-left: 16px;
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .response-body {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 16px;
+            border-radius: 0 0 4px 4px;
+            border: 1px solid #e8e8e8;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response-body pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .history-item {
+            padding: 12px;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            border-color: #667eea;
+            background: #fafbff;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .history-method {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .history-path {
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            color: #595959;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .history-time {
+            font-size: 11px;
+            color: #bfbfbf;
+        }
+
+        .history-status {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8c8c8c;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .url-preview {
+            background: #fafafa;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            color: #595959;
+            word-break: break-all;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .quick-actions button {
+            background: white;
+            border: 1px solid #d9d9d9;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-actions button:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .endpoint-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .endpoint-info .method-badge {
+            font-size: 14px;
+            padding: 6px 16px;
+        }
+
+        .endpoint-info .path {
+            font-family: 'Consolas', monospace;
+            font-size: 15px;
+            margin-left: 12px;
+            color: #262626;
+        }
+
+        .endpoint-info .description {
+            margin-left: auto;
+            font-size: 13px;
+            color: #8c8c8c;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🚗 车辆调度与使用服务</h1>
+        <div class="subtitle">REST API 测试工具 · Go + Gin + PostgreSQL</div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <input type="text" id="apiSearch" placeholder="搜索接口...">
+            </div>
+            <div class="api-list" id="apiList"></div>
+        </aside>
+
+        <main class="content-area">
+            <div class="tabs">
+                <div class="tab active" data-tab="request">请求</div>
+                <div class="tab" data-tab="history">历史记录</div>
+            </div>
+
+            <div class="tab-content" id="requestTab">
+                <div id="requestContent">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📡</div>
+                        <p>请从左侧选择一个接口进行测试</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="historyTab" style="display: none;">
+                <div class="panel">
+                    <div class="panel-title">历史记录</div>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+
+        const API_ENDPOINTS = [
+            {
+                group: '健康检查',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/health',
+                        description: '服务健康检查',
+                        params: [],
+                        body: null
+                    }
+                ]
+            },
+            {
+                group: '车辆管理',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/vehicles',
+                        description: '查询车辆列表',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' },
+                            { name: 'status', type: 'string', default: '', description: '状态筛选' },
+                            { name: 'vehicle_type', type: 'string', default: '', description: '车辆类型' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/vehicles',
+                        description: '创建车辆',
+                        params: [],
+                        body: {
+                            plate_number: '京A12345',
+                            brand: '大众',
+                            model: '帕萨特',
+                            year: 2022,
+                            color: '黑色',
+                            vehicle_type: 'car',
+                            current_mileage: 15000.5,
+                            max_daily_mileage: 200,
+                            hourly_rate: 50,
+                            daily_rate: 300,
+                            over_mileage_fee: 2,
+                            vin: 'VIN123456789012345',
+                            insurance_expiry: '2025-12-31T23:59:59Z',
+                            maintenance_date: '2024-01-15T00:00:00Z',
+                            description: '公司行政用车'
+                        }
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/vehicles/:id',
+                        description: '查询车辆详情',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '车辆ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'PUT',
+                        path: '/api/v1/vehicles/:id',
+                        description: '更新车辆信息',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '车辆ID' }
+                        ],
+                        body: {
+                            brand: '大众',
+                            model: '帕萨特',
+                            status: 'available'
+                        }
+                    },
+                    {
+                        method: 'DELETE',
+                        path: '/api/v1/vehicles/:id',
+                        description: '删除车辆',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '车辆ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/vehicles/:id/availability',
+                        description: '检查车辆可用性',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '车辆ID' }
+                        ],
+                        body: null
+                    }
+                ]
+            },
+            {
+                group: '驾驶员管理',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/drivers',
+                        description: '查询驾驶员列表',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' },
+                            { name: 'status', type: 'string', default: '', description: '状态筛选' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/drivers',
+                        description: '创建驾驶员',
+                        params: [],
+                        body: {
+                            name: '张三',
+                            phone: '13900000000',
+                            email: 'zhangsan@example.com',
+                            id_card_number: '110101199001010001',
+                            license_number: 'LICENSE001',
+                            license_type: 'C1',
+                            license_expiry: '2027-01-01T00:00:00Z',
+                            deposit_amount: 2000,
+                            deposit_paid: true,
+                            qualification: true,
+                            status: 'active'
+                        }
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/drivers/:id',
+                        description: '查询驾驶员详情',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '驾驶员ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'PUT',
+                        path: '/api/v1/drivers/:id',
+                        description: '更新驾驶员信息',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '驾驶员ID' }
+                        ],
+                        body: {
+                            status: 'active',
+                            qualification: true
+                        }
+                    },
+                    {
+                        method: 'DELETE',
+                        path: '/api/v1/drivers/:id',
+                        description: '删除驾驶员',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '驾驶员ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/drivers/:id/qualification',
+                        description: '检查驾驶员资质',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '驾驶员ID' }
+                        ],
+                        body: null
+                    }
+                ]
+            },
+            {
+                group: '调度单管理',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/dispatch-orders',
+                        description: '查询调度单列表',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' },
+                            { name: 'status', type: 'string', default: '', description: '状态筛选' },
+                            { name: 'vehicle_id', type: 'string', default: '', description: '车辆ID' },
+                            { name: 'driver_id', type: 'string', default: '', description: '驾驶员ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/dispatch-orders',
+                        description: '创建调度单',
+                        params: [],
+                        body: {
+                            vehicle_id: '',
+                            driver_id: '',
+                            start_time: '2024-01-15T08:00:00Z',
+                            end_time: '2024-01-15T18:00:00Z',
+                            start_location: '公司总部',
+                            end_location: '机场T2',
+                            purpose: '商务出差'
+                        }
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/dispatch-orders/:id',
+                        description: '查询调度单详情',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'PUT',
+                        path: '/api/v1/dispatch-orders/:id',
+                        description: '更新调度单',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: {
+                            start_location: '新地点',
+                            purpose: '更新用途'
+                        }
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/dispatch-orders/:id/confirm',
+                        description: '确认调度单',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/dispatch-orders/:id/dispatch',
+                        description: '调度出车',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: {
+                            start_mileage: 15050,
+                            operator_name: '调度员'
+                        }
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/dispatch-orders/:id/return',
+                        description: '车辆归还',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: {
+                            end_mileage: 15100,
+                            operator_name: '调度员'
+                        }
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/dispatch-orders/:id/cancel',
+                        description: '取消调度单',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: {
+                            reason: '取消原因'
+                        }
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/dispatch-orders/:id/validate',
+                        description: '校验调度单',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: null
+                    }
+                ]
+            },
+            {
+                group: '车况检查',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/inspections',
+                        description: '查询检查记录列表',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/inspections/dispatch/:dispatch_id',
+                        description: '查询调度单检查记录',
+                        params: [
+                            { name: 'dispatch_id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/inspections/dispatch/:dispatch_id/submit',
+                        description: '提交车况检查',
+                        params: [
+                            { name: 'dispatch_id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: {
+                            inspection_status: 'passed',
+                            has_damage: false,
+                            has_violation: false,
+                            damage_description: '',
+                            violation_description: '',
+                            inspector_name: '检查人员'
+                        }
+                    }
+                ]
+            },
+            {
+                group: '赔偿管理',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/compensations',
+                        description: '查询赔偿记录列表',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/compensations/:id',
+                        description: '查询赔偿详情',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '赔偿记录ID' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/compensations/:id/pay',
+                        description: '支付赔偿',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '赔偿记录ID' }
+                        ],
+                        body: {
+                            payment_method: 'cash',
+                            operator_name: '财务人员'
+                        }
+                    },
+                    {
+                        method: 'POST',
+                        path: '/api/v1/compensations/:id/waive',
+                        description: '减免赔偿',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '赔偿记录ID' }
+                        ],
+                        body: {
+                            waive_reason: '特殊情况减免',
+                            operator_name: '管理员'
+                        }
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/compensations/dispatch/:dispatch_id',
+                        description: '查询调度单赔偿记录',
+                        params: [
+                            { name: 'dispatch_id', type: 'string', default: '', isPath: true, description: '调度单ID' }
+                        ],
+                        body: null
+                    }
+                ]
+            },
+            {
+                group: '查询统计',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/usage-records',
+                        description: '查询用车记录',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/overdue-query',
+                        description: '超期车辆查询',
+                        params: [],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/overmileage-query',
+                        description: '超里程车辆查询',
+                        params: [],
+                        body: null
+                    }
+                ]
+            },
+            {
+                group: '审计日志',
+                endpoints: [
+                    {
+                        method: 'GET',
+                        path: '/api/v1/audit-logs',
+                        description: '查询审计日志',
+                        params: [
+                            { name: 'page', type: 'number', default: 1, description: '页码' },
+                            { name: 'page_size', type: 'number', default: 10, description: '每页条数' }
+                        ],
+                        body: null
+                    },
+                    {
+                        method: 'GET',
+                        path: '/api/v1/audit-logs/:id',
+                        description: '查询审计日志详情',
+                        params: [
+                            { name: 'id', type: 'string', default: '', isPath: true, description: '日志ID' }
+                        ],
+                        body: null
+                    }
+                ]
+            }
+        ];
+
+        let currentEndpoint = null;
+        let history = JSON.parse(localStorage.getItem('apiHistory') || '[]');
+
+        function init() {
+            renderApiList();
+            bindEvents();
+            renderHistory();
+        }
+
+        function renderApiList(filter = '') {
+            const apiList = document.getElementById('apiList');
+            apiList.innerHTML = '';
+
+            API_ENDPOINTS.forEach(group => {
+                const filteredEndpoints = group.endpoints.filter(ep => {
+                    const searchText = `${group.name} ${ep.method} ${ep.path} ${ep.description}`.toLowerCase();
+                    return searchText.includes(filter.toLowerCase());
+                });
+
+                if (filteredEndpoints.length === 0) return;
+
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'api-group';
+                groupDiv.innerHTML = `<div class="api-group-title">${group.name}</div>`;
+
+                filteredEndpoints.forEach(ep => {
+                    const item = document.createElement('div');
+                    item.className = 'api-item';
+                    item.dataset.path = ep.path;
+                    item.dataset.method = ep.method;
+                    item.innerHTML = `
+                        <span class="method-badge method-${ep.method}">${ep.method}</span>
+                        <span class="api-path">${ep.path}</span>
+                    `;
+                    item.addEventListener('click', () => selectEndpoint(ep));
+                    groupDiv.appendChild(item);
+                });
+
+                apiList.appendChild(groupDiv);
+            });
+        }
+
+        function selectEndpoint(endpoint) {
+            currentEndpoint = JSON.parse(JSON.stringify(endpoint));
+            
+            document.querySelectorAll('.api-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.path === endpoint.path && item.dataset.method === endpoint.method) {
+                    item.classList.add('active');
+                }
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === 'request') tab.classList.add('active');
+            });
+            document.getElementById('requestTab').style.display = 'block';
+            document.getElementById('historyTab').style.display = 'none';
+
+            renderRequestPanel();
+        }
+
+        function renderRequestPanel() {
+            const content = document.getElementById('requestContent');
+            
+            const pathParams = currentEndpoint.params.filter(p => p.isPath);
+            const queryParams = currentEndpoint.params.filter(p => !p.isPath);
+
+            let html = `
+                <div class="panel">
+                    <div class="endpoint-info">
+                        <span class="method-badge method-${currentEndpoint.method}">${currentEndpoint.method}</span>
+                        <span class="path">${currentEndpoint.path}</span>
+                        <span class="description">${currentEndpoint.description}</span>
+                    </div>
+            `;
+
+            if (pathParams.length > 0) {
+                html += `
+                    <div class="form-row">
+                        <label>路径参数</label>
+                        <div class="path-params">
+                            ${pathParams.map(p => `
+                                <div class="param-item">
+                                    <span class="param-name">:${p.name}</span>
+                                    <input type="text" id="param-${p.name}" 
+                                           placeholder="${p.description}" 
+                                           value="${p.default || ''}">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (queryParams.length > 0) {
+                html += `
+                    <div class="form-row">
+                        <label>查询参数</label>
+                        <div class="path-params">
+                            ${queryParams.map(p => `
+                                <div class="param-item">
+                                    <span class="param-name">${p.name}</span>
+                                    <input type="text" id="query-${p.name}" 
+                                           placeholder="${p.description}" 
+                                           value="${p.default || ''}">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (currentEndpoint.body !== null) {
+                html += `
+                    <div class="form-row">
+                        <label>请求体 (JSON)</label>
+                        <div class="quick-actions">
+                            <button type="button" onclick="formatJson()">格式化</button>
+                            <button type="button" onclick="resetJson()">重置</button>
+                            <button type="button" onclick="clearJson()">清空</button>
+                        </div>
+                        <textarea id="requestBody">${JSON.stringify(currentEndpoint.body, null, 2)}</textarea>
+                    </div>
+                `;
+            }
+
+            html += `
+                    <div class="form-row">
+                        <div id="urlPreview" class="url-preview"></div>
+                    </div>
+                    <button class="btn-send" id="btnSend" onclick="sendRequest()">发送请求</button>
+                    <button class="btn-clear" onclick="clearResponse()">清空响应</button>
+                </div>
+
+                <div class="response-area" id="responseArea" style="display:none;">
+                    <div class="response-header">
+                        <span class="status-badge" id="statusBadge"></span>
+                        <span class="response-time" id="responseTime"></span>
+                    </div>
+                    <div class="response-body"><pre id="responseBody"></pre></div>
+                </div>
+            `;
+
+            content.innerHTML = html;
+
+            updateUrlPreview();
+
+            document.querySelectorAll('#requestContent input').forEach(input => {
+                input.addEventListener('input', updateUrlPreview);
+            });
+        }
+
+        function updateUrlPreview() {
+            if (!currentEndpoint) return;
+
+            let url = API_BASE + currentEndpoint.path;
+
+            currentEndpoint.params.filter(p => p.isPath).forEach(p => {
+                const input = document.getElementById(`param-${p.name}`);
+                if (input && input.value) {
+                    url = url.replace(`:${p.name}`, encodeURIComponent(input.value));
+                }
+            });
+
+            const queryParams = currentEndpoint.params.filter(p => !p.isPath);
+            const queryStrings = [];
+            queryParams.forEach(p => {
+                const input = document.getElementById(`query-${p.name}`);
+                if (input && input.value) {
+                    queryStrings.push(`${p.name}=${encodeURIComponent(input.value)}`);
+                }
+            });
+            if (queryStrings.length > 0) {
+                url += '?' + queryStrings.join('&');
+            }
+
+            const preview = document.getElementById('urlPreview');
+            if (preview) preview.textContent = url;
+        }
+
+        function formatJson() {
+            const textarea = document.getElementById('requestBody');
+            if (!textarea) return;
+            try {
+                const parsed = JSON.parse(textarea.value);
+                textarea.value = JSON.stringify(parsed, null, 2);
+            } catch (e) {
+                alert('JSON 格式错误: ' + e.message);
+            }
+        }
+
+        function resetJson() {
+            const textarea = document.getElementById('requestBody');
+            if (textarea && currentEndpoint.body) {
+                textarea.value = JSON.stringify(currentEndpoint.body, null, 2);
+            }
+        }
+
+        function clearJson() {
+            const textarea = document.getElementById('requestBody');
+            if (textarea) {
+                textarea.value = '{}';
+            }
+        }
+
+        async function sendRequest() {
+            if (!currentEndpoint) return;
+
+            let url = API_BASE + currentEndpoint.path;
+
+            currentEndpoint.params.filter(p => p.isPath).forEach(p => {
+                const input = document.getElementById(`param-${p.name}`);
+                if (input) {
+                    url = url.replace(`:${p.name}`, encodeURIComponent(input.value));
+                }
+            });
+
+            const queryParams = currentEndpoint.params.filter(p => !p.isPath);
+            const queryStrings = [];
+            queryParams.forEach(p => {
+                const input = document.getElementById(`query-${p.name}`);
+                if (input && input.value) {
+                    queryStrings.push(`${p.name}=${encodeURIComponent(input.value)}`);
+                }
+            });
+            if (queryStrings.length > 0) {
+                url += '?' + queryStrings.join('&');
+            }
+
+            let body = null;
+            if (currentEndpoint.body !== null) {
+                const textarea = document.getElementById('requestBody');
+                if (textarea && textarea.value.trim()) {
+                    try {
+                        body = JSON.parse(textarea.value);
+                    } catch (e) {
+                        alert('JSON 格式错误: ' + e.message);
+                        return;
+                    }
+                }
+            }
+
+            const btn = document.getElementById('btnSend');
+            btn.disabled = true;
+            btn.textContent = '请求中...';
+
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch(url, {
+                    method: currentEndpoint.method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: body ? JSON.stringify(body) : undefined
+                });
+
+                const responseTime = Date.now() - startTime;
+                const responseText = await response.text();
+
+                let responseData;
+                try {
+                    responseData = JSON.parse(responseText);
+                } catch {
+                    responseData = responseText;
+                }
+
+                showResponse(response.status, responseTime, responseData);
+
+                addToHistory({
+                    method: currentEndpoint.method,
+                    path: url,
+                    status: response.status,
+                    responseTime: responseTime,
+                    timestamp: Date.now(),
+                    request: {
+                        body: body,
+                        endpoint: currentEndpoint
+                    }
+                });
+            } catch (error) {
+                const responseTime = Date.now() - startTime;
+                showResponse(0, responseTime, { error: error.message });
+            }
+
+            btn.disabled = false;
+            btn.textContent = '发送请求';
+        }
+
+        function showResponse(status, time, data) {
+            const area = document.getElementById('responseArea');
+            const badge = document.getElementById('statusBadge');
+            const timeEl = document.getElementById('responseTime');
+            const bodyEl = document.getElementById('responseBody');
+
+            area.style.display = 'block';
+
+            badge.textContent = `HTTP ${status}`;
+            badge.className = 'status-badge';
+            if (status >= 200 && status < 300) {
+                badge.classList.add('status-success');
+            } else if (status >= 400) {
+                badge.classList.add('status-error');
+            } else if (status >= 300) {
+                badge.classList.add('status-redirect');
+            } else {
+                badge.classList.add('status-info');
+            }
+
+            timeEl.textContent = `耗时: ${time}ms`;
+
+            bodyEl.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        }
+
+        function clearResponse() {
+            document.getElementById('responseArea').style.display = 'none';
+        }
+
+        function addToHistory(item) {
+            history.unshift(item);
+            if (history.length > 50) history.pop();
+            localStorage.setItem('apiHistory', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (history.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>暂无历史记录</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = history.map((item, index) => {
+                const date = new Date(item.timestamp);
+                const timeStr = date.toLocaleTimeString();
+                
+                let statusClass = 'status-info';
+                if (item.status >= 200 && item.status < 300) statusClass = 'status-success';
+                else if (item.status >= 400) statusClass = 'status-error';
+
+                return `
+                    <div class="history-item" onclick="loadFromHistory(${index})">
+                        <div class="history-header">
+                            <span class="history-method method-${item.method}">${item.method}</span>
+                            <span class="history-path">${item.path.replace(API_BASE, '')}</span>
+                            <span class="history-status ${statusClass}">${item.status || 'ERR'}</span>
+                        </div>
+                        <div class="history-time">${timeStr} · ${item.responseTime}ms</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadFromHistory(index) {
+            const item = history[index];
+            if (item && item.request && item.request.endpoint) {
+                selectEndpoint(item.request.endpoint);
+                
+                setTimeout(() => {
+                    if (item.request.body) {
+                        const textarea = document.getElementById('requestBody');
+                        if (textarea) {
+                            textarea.value = JSON.stringify(item.request.body, null, 2);
+                        }
+                    }
+                }, 100);
+            }
+        }
+
+        function bindEvents() {
+            document.getElementById('apiSearch').addEventListener('input', (e) => {
+                renderApiList(e.target.value);
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const tabName = tab.dataset.tab;
+                    document.getElementById('requestTab').style.display = tabName === 'request' ? 'block' : 'none';
+                    document.getElementById('historyTab').style.display = tabName === 'history' ? 'block' : 'none';
+                });
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
